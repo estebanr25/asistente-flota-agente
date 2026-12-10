@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Generated at runtime — do not commit
+data/flota.db
+data/docs/
+data/index/
+data/audit.jsonl
+
+# Sentence-transformers model cache
+.cache/
