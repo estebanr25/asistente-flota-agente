@@ -23,4 +23,4 @@ if __name__ == "__main__":
     run("generate_docs.py")
     run("seed_db.py")
     run("ingest.py")
-    print("\n✓ Bootstrap completo. Ejecuta:  python agent.py")
+    print("\nBootstrap completo. Ejecuta:  python agent.py")

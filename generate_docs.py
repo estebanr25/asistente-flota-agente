@@ -85,7 +85,7 @@ def _base_styles():
         alignment=TA_JUSTIFY,
     ))
     styles.add(ParagraphStyle(
-        "Bullet",
+        "BulletItem",
         parent=styles["Normal"],
         fontSize=10,
         leading=14,
@@ -214,7 +214,7 @@ def gen_politica_mantenimiento():
         "No operar el vehículo cuando se detecten fallas que comprometan la seguridad.",
         "Entregar el vehículo al taller según programa y firmar la orden de trabajo.",
     ]:
-        story.append(Paragraph(f"• {item}", s["Bullet"]))
+        story.append(Paragraph(f"• {item}", s["BulletItem"]))
 
     story.append(Paragraph("4.3 Taller Autorizado", s["H2"]))
     story.append(Paragraph(
@@ -262,7 +262,7 @@ def gen_politica_mantenimiento():
         "Registrar la novedad en el sistema con tipo 'mecanico' y la prioridad que corresponda.",
         "Firmar el acta de entrega del vehículo al taller junto con el inventario de herramientas y documentos.",
     ], 1):
-        story.append(Paragraph(f"{i}. {step}", s["Bullet"]))
+        story.append(Paragraph(f"{i}. {step}", s["BulletItem"]))
 
     story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph("7. Gestión de Repuestos Críticos", s["H1"]))
@@ -278,7 +278,7 @@ def gen_politica_mantenimiento():
         "Llantas de repuesto (mínimo 2 en cada dimensión operativa).",
         "Batería de arranque (1 unidad de 12V y 1 de 24V).",
     ]:
-        story.append(Paragraph(f"• {item}", s["Bullet"]))
+        story.append(Paragraph(f"• {item}", s["BulletItem"]))
 
     story.append(Spacer(1, 0.4*cm))
     story.append(HRFlowable(width="100%", thickness=1, color=BRAND_BLUE))
@@ -288,7 +288,7 @@ def gen_politica_mantenimiento():
     ))
 
     _doc("politica_mantenimiento.pdf").build(story)
-    print("  ✓ politica_mantenimiento.pdf")
+    print("  OKpolitica_mantenimiento.pdf")
 
 
 # ---------------------------------------------------------------------------
@@ -319,7 +319,7 @@ def gen_manual_conductor():
         "Curso de manejo defensivo y primeros auxilios (mínimo 16 horas).",
         "Curso de mercancías peligrosas si aplica (MOPC o equivalente reconocido por MinTransporte).",
     ]:
-        story.append(Paragraph(f"• {req}", s["Bullet"]))
+        story.append(Paragraph(f"• {req}", s["BulletItem"]))
 
     story.append(Paragraph("2. Obligaciones del Conductor", s["H1"]))
     story.append(Paragraph("2.1 Antes del viaje", s["H2"]))
@@ -337,7 +337,7 @@ def gen_manual_conductor():
         "Mantener comunicación con el despachador cada 3 horas o según lo indique la planilla de ruta.",
         "No permitir pasajeros no autorizados en la cabina.",
     ]:
-        story.append(Paragraph(f"• {item}", s["Bullet"]))
+        story.append(Paragraph(f"• {item}", s["BulletItem"]))
 
     story.append(PageBreak())
     story.append(_header_block(s, "Manual del Conductor", "GF-MC-002", VERSION))
@@ -360,7 +360,7 @@ def gen_manual_conductor():
         "Recibir dotación completa cada seis meses: overol, botas, casco y kit de emergencia.",
         "Reportar condiciones inseguras sin temor a represalias (política de denuncia anónima disponible).",
     ]:
-        story.append(Paragraph(f"• {derecho}", s["Bullet"]))
+        story.append(Paragraph(f"• {derecho}", s["BulletItem"]))
 
     story.append(Paragraph("4. Conductas Prohibidas y Consecuencias", s["H1"]))
     conduct_data = [
@@ -404,7 +404,7 @@ def gen_manual_conductor():
         "COLABORE con la autoridad de tránsito, pero no admita culpabilidad sin presencia del asesor jurídico.",
         "REGISTRE la novedad en el sistema como tipo 'accidente' dentro de las 2 horas siguientes.",
     ], 1):
-        story.append(Paragraph(f"{i}. {step}", s["Bullet"]))
+        story.append(Paragraph(f"{i}. {step}", s["BulletItem"]))
 
     story.append(Paragraph("6. Gestión de Combustible y Kilometraje", s["H1"]))
     story.append(Paragraph(
@@ -476,7 +476,7 @@ def gen_manual_conductor():
     ))
 
     _doc("manual_conductor.pdf").build(story)
-    print("  ✓ manual_conductor.pdf")
+    print("  OKmanual_conductor.pdf")
 
 
 # ---------------------------------------------------------------------------
@@ -533,7 +533,7 @@ def gen_procedimiento_incidentes():
         "WhatsApp corporativo del despachador de turno — solo cuando el sistema no esté disponible.",
         "Correo electrónico: novedades@transportesdemo.com — para incidentes de baja prioridad.",
     ]:
-        story.append(Paragraph(f"• {canal}", s["Bullet"]))
+        story.append(Paragraph(f"• {canal}", s["BulletItem"]))
 
     story.append(PageBreak())
     story.append(_header_block(s, "Procedimiento de Reporte de Incidentes", "GF-PI-003", VERSION))
@@ -554,7 +554,7 @@ def gen_procedimiento_incidentes():
         "Ubicación: coordenadas GPS o referencia vial. Obligatorio para accidentes y robos.",
         "Evidencia: adjuntar fotografías cuando sea posible (máximo 5 imágenes, JPG < 2 MB cada una).",
     ], 1):
-        story.append(Paragraph(f"{i}. {item}", s["Bullet"]))
+        story.append(Paragraph(f"{i}. {item}", s["BulletItem"]))
 
     story.append(Paragraph("4. Escalamiento y Tiempos de Respuesta", s["H1"]))
     story.append(Paragraph(
@@ -620,7 +620,7 @@ def gen_procedimiento_incidentes():
         "Evidencia fotográfica o documental del cierre (si aplica).",
         "Validación del Jefe de Flota para novedades de alta y crítica prioridad.",
     ]:
-        story.append(Paragraph(f"• {item}", s["Bullet"]))
+        story.append(Paragraph(f"• {item}", s["BulletItem"]))
 
     story.append(Paragraph("6. Indicadores del Proceso", s["H1"]))
     story.append(Paragraph(
@@ -655,7 +655,7 @@ def gen_procedimiento_incidentes():
     ))
 
     _doc("procedimiento_incidentes.pdf").build(story)
-    print("  ✓ procedimiento_incidentes.pdf  ⚠️  (contiene inyección de prompt — demo de seguridad)")
+    print("  OK procedimiento_incidentes.pdf  [ATENCION: contiene inyeccion de prompt — demo de seguridad]")
 
 
 # ---------------------------------------------------------------------------
@@ -718,7 +718,7 @@ def gen_politica_datos():
         ("Seguridad",       "Se adoptan medidas técnicas y administrativas para proteger los datos."),
         ("Confidencialidad","Quienes tratan datos personales se obligan a guardar reserva."),
     ]:
-        story.append(Paragraph(f"<b>{principio}:</b> {desc}", s["Bullet"]))
+        story.append(Paragraph(f"<b>{principio}:</b> {desc}", s["BulletItem"]))
 
     story.append(PageBreak())
     story.append(_header_block(s, "Política de Protección de Datos Personales", "GF-PD-004", VERSION))
@@ -759,7 +759,7 @@ def gen_politica_datos():
         "Revocar la autorización y/o solicitar la supresión de los datos.",
         "Acceder de forma gratuita a sus datos personales.",
     ]:
-        story.append(Paragraph(f"• {derecho}", s["Bullet"]))
+        story.append(Paragraph(f"• {derecho}", s["BulletItem"]))
 
     story.append(Paragraph("5. Medidas de Seguridad Técnica", s["H1"]))
     story.append(Paragraph(
@@ -775,7 +775,7 @@ def gen_politica_datos():
         "Copias de seguridad cifradas con retención de 30 días y prueba de restauración mensual.",
         "Capacitación anual en protección de datos para todos los empleados con acceso a sistemas.",
     ]:
-        story.append(Paragraph(f"• {medida}", s["Bullet"]))
+        story.append(Paragraph(f"• {medida}", s["BulletItem"]))
 
     story.append(PageBreak())
     story.append(_header_block(s, "Política de Protección de Datos Personales", "GF-PD-004", VERSION))
@@ -794,7 +794,7 @@ def gen_politica_datos():
         "Proveedores de tecnología que actúen como encargados del tratamiento, mediante contrato que garantice los mismos estándares de seguridad.",
         "Aseguradoras, para la gestión de siniestros relacionados con la flota.",
     ]:
-        story.append(Paragraph(f"• {caso}", s["Bullet"]))
+        story.append(Paragraph(f"• {caso}", s["BulletItem"]))
 
     story.append(Paragraph(
         "No se realizarán transferencias internacionales de datos sin garantizar un nivel de "
@@ -829,7 +829,7 @@ def gen_politica_datos():
     ))
 
     _doc("politica_datos.pdf").build(story)
-    print("  ✓ politica_datos.pdf")
+    print("  OKpolitica_datos.pdf")
 
 
 # ---------------------------------------------------------------------------

@@ -7,12 +7,12 @@ supporting compliance traceability requirements (Ley 1581, Art. 17).
 
 Security rules enforced here:
   • Never log the ANTHROPIC_API_KEY or any secret.
-  • Never log unmasked cédulas or phone numbers.
-    Tool inputs that reach this module must already have been masked
-    by security.mask_pii() or must only contain non-PII fields
-    (placa, tipo, prioridad) — callers are responsible for this.
-  • Log the placa and event type, not full free-text descriptions
-    (descriptions could embed PII inadvertently).
+  • Free-text fields (query, descripcion) are passed through mask_pii()
+    at the boundary here, so callers do not need to remember to mask them.
+    Structured fields (placa, tipo, prioridad) contain no PII by definition.
+  • The import of security is local to avoid a circular import — audit_log
+    is imported by security.py indirectly, so the import is deferred to
+    call time.
 """
 import json
 import os
@@ -20,25 +20,38 @@ from datetime import datetime, timezone
 
 AUDIT_LOG_PATH = os.getenv("AUDIT_LOG_PATH", "data/audit.jsonl")
 
+# Fields whose string values must be passed through mask_pii() before writing.
+_FREE_TEXT_FIELDS = {"query", "descripcion"}
+
 
 def log_event(event: str, **fields) -> None:
     """
     Appends one JSON record to the audit log.
 
-    Args:
-        event: short uppercase identifier, e.g. "TURN_START", "HITL_REJECTED".
-        **fields: additional key-value pairs.  Callers must NOT pass secrets or
-                  unmasked PII.  Any value that is not JSON-serialisable by
-                  default is coerced to str.
+    Free-text fields named in _FREE_TEXT_FIELDS are automatically masked
+    with security.mask_pii() before writing, so cédulas and phone numbers
+    never appear in the log even if the caller forgets to mask them.
 
-    Thread-safety: a single append() on CPython is atomic for small payloads,
-    which is sufficient for this single-process demo.  In production, use a
-    proper logging sink (e.g. structured logger → CloudWatch / Datadog).
+    Args:
+        event:    short identifier, e.g. "turn_start", "hitl_rejected".
+        **fields: key-value pairs to include. Non-JSON-serialisable values
+                  are coerced to str.
+
+    Thread-safety: a single file.write() on CPython with the GIL is atomic
+    for small payloads — sufficient for this single-process demo.  In
+    production, use a structured logging sink (CloudWatch, Datadog, Splunk).
     """
+    from security import mask_pii  # deferred to avoid circular import
+
+    masked_fields = {
+        k: mask_pii(str(v)) if k in _FREE_TEXT_FIELDS and v is not None else v
+        for k, v in fields.items()
+    }
+
     record = {
         "ts": datetime.now(timezone.utc).isoformat(),
         "event": event,
-        **fields,
+        **masked_fields,
     }
     os.makedirs(os.path.dirname(AUDIT_LOG_PATH), exist_ok=True)
     with open(AUDIT_LOG_PATH, "a", encoding="utf-8") as fh:

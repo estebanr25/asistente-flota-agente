@@ -8,8 +8,9 @@ Each tool has three parts:
 
 Security controls:
   • consultar_vehiculo uses a READ-ONLY SQLite connection (mode=ro).
-    Any INSERT/UPDATE/DELETE attempt raises immediately — enforced at the
-    driver level, not just by convention.
+    Any INSERT/UPDATE/DELETE attempt raises immediately — enforced by the
+    SQLite library, which opens the file read-only and rejects writes before
+    they reach the disk. Not enforced at the OS level.
   • crear_novedad uses the standard read-write connection but is gated by
     human-in-the-loop confirmation in agent.py before this function runs.
   • Both executors mask PII (cédulas, phones) before returning data.
@@ -23,7 +24,7 @@ Switching to SQL Server (or PostgreSQL):
 import logging
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, field_validator
@@ -97,13 +98,19 @@ def get_readonly_engine():
     """
     Returns a SQLAlchemy engine backed by a read-only SQLite connection.
 
-    Uses the sqlite3 URI mode=ro, which is enforced at the OS/driver level:
-    any write statement raises sqlite3.OperationalError before hitting the
-    database file.
+    Uses the sqlite3 URI flag mode=ro, which is enforced by the SQLite
+    library: it opens the file with read-only OS flags and rejects any write
+    statement with sqlite3.OperationalError before the write reaches the disk.
+    This is not an OS-level guarantee — a process with sufficient permissions
+    could still open the file through a separate connection in write mode.
 
-    For non-SQLite databases (SQL Server, PostgreSQL) this falls back to the
-    standard engine.  In production, enforce read-only access by creating a
-    dedicated DB user with SELECT-only privileges.
+    SQL Server equivalent: grant the read-only service account only the
+    db_datareader fixed database role (SELECT on all tables).  Do NOT use
+    db_datawriter or db_owner.  For fine-grained control, grant SELECT on
+    individual tables via GRANT SELECT ON [dbo].[vehiculos] TO [agente_ro].
+
+    For non-SQLite databases this falls back to the standard engine — apply
+    least-privilege at the database user level instead.
     """
     db_url = config.DATABASE_URL
     if db_url.startswith("sqlite:///"):
@@ -280,7 +287,7 @@ def _execute_crear_novedad(
             tipo=tipo,
             descripcion=descripcion,
             prioridad=prioridad,
-            fecha=datetime.utcnow(),
+            fecha=datetime.now(timezone.utc),
             estado="abierta",
             creado_por="agente",
         )
