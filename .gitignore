@@ -1,17 +1,43 @@
+# Secrets — never commit
 .env
+
+# Python bytecode
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+
+# Test / build artefacts
 .pytest_cache/
 *.egg-info/
 dist/
 build/
+.eggs/
 
-# Generated at runtime — do not commit
-data/flota.db
-data/docs/
-data/index/
-data/audit.jsonl
+# Virtual environments (common names)
+.venv/
+venv/
+env/
+ENV/
 
-# Sentence-transformers model cache
+# Generated at runtime — bootstrap.py recreates all of these
+data/flota.db          # SQLite database
+data/index/            # embeddings.npy, bm25_state.pkl, chunks.json
+data/audit.jsonl       # audit log (may contain partial PII even after masking)
+data/*.jsonl           # any future JSONL logs
+
+# Generated PDFs — small (<1 MB total), committed for reviewer convenience
+# If they become large, move to data/docs/ and add:  data/docs/
+
+# Sentence-transformers / HuggingFace model cache
 .cache/
+huggingface/
+*.bin
+*.safetensors
+
+# IDE / OS noise
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store

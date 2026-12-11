@@ -213,10 +213,11 @@ def run_tool_loop(
                 audit_log.log_event(
                     "tool_call",
                     tool=block.name,
-                    # Only log non-PII fields
                     placa=block.input.get("placa"),
                     tipo=block.input.get("tipo"),
                     prioridad=block.input.get("prioridad"),
+                    # descripcion is a free-text field → audit_log masks it automatically
+                    descripcion=block.input.get("descripcion"),
                 )
 
                 # HITL gate for write operations — R21

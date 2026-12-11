@@ -14,8 +14,9 @@ from sqlalchemy import create_engine, text
 
 def test_readonly_engine_rejects_insert(tmp_path):
     """
-    Proves that the SQLite mode=ro creator refuses INSERT at the driver level.
-    This is an OS/driver-level guarantee, not application convention.
+    Proves that the SQLite mode=ro flag causes the SQLite library to refuse
+    INSERT statements.  This is enforced by the SQLite library (not the OS)
+    — the library opens the file read-only and rejects writes in its own code.
     """
     db_path = tmp_path / "ro_test.db"
 

@@ -196,7 +196,29 @@ TOOL_DEFINITIONS = [
 
 
 def _execute_consultar_vehiculo(placa: str) -> dict:
-    """READ-ONLY. PII fields are masked before returning."""
+    """
+    READ-ONLY lookup for fleet operators.
+
+    Data minimisation — cédula and phone are NOT returned.
+    The agent has no use case that requires exposing a driver's national ID
+    or mobile number.  Keeping those columns out of the response means they
+    never enter the LLM context, never appear in logs, and never reach the
+    operator's screen — even if mask_pii() (the defence-in-depth layer) were
+    somehow bypassed.
+
+    SQL Server equivalent: create a view that omits the PII columns and grant
+    SELECT only on that view to the agent's login:
+
+        CREATE VIEW dbo.vw_vehiculo_resumen AS
+        SELECT v.placa, v.marca, v.modelo, v.tipo, v.capacidad_ton,
+               v.estado, v.ultimo_mantenimiento,
+               c.nombre, c.categoria_licencia, c.estado AS conductor_estado
+        FROM   dbo.vehiculos v
+        LEFT JOIN dbo.conductores c ON c.id = v.conductor_id;
+
+        GRANT SELECT ON dbo.vw_vehiculo_resumen TO [agente_ro];
+        -- cédula and teléfono columns are not in the view at all.
+    """
     with Session(get_readonly_engine()) as session:
         vehicle = session.get(Vehicle, placa)
         if not vehicle:
@@ -205,10 +227,11 @@ def _execute_consultar_vehiculo(placa: str) -> dict:
         conductor_info = None
         if vehicle.conductor:
             d = vehicle.conductor
+            # cédula and teléfono are intentionally excluded (data minimisation).
+            # mask_pii() on nombre is defence-in-depth in case a name string
+            # ever contains embedded digits that look like a phone number.
             conductor_info = {
                 "nombre": mask_pii(d.nombre),
-                "cedula": mask_pii(d.cedula),
-                "telefono": mask_pii(d.telefono),
                 "categoria_licencia": d.categoria_licencia,
                 "estado": d.estado,
             }
