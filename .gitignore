@@ -29,6 +29,13 @@ data/*.jsonl           # any future JSONL logs
 # Generated PDFs — small (<1 MB total), committed for reviewer convenience
 # If they become large, move to data/docs/ and add:  data/docs/
 
+# Private interview notes (kept outside the repo in ../asistente-flota-notas/)
+LEARNING.md
+
+# Runtime / session data
+data/
+.claude/
+
 # Sentence-transformers / HuggingFace model cache
 .cache/
 huggingface/
